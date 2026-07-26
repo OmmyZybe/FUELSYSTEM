@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uasin Gishu County - Fuel Info Ward Development System | Shining GF</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Visual Data Representation -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-ug: #0f5132; /* County Green */
+            --primary-dark: #072e1c;
+            --gold-gf: #d97706; /* Shining GF Accent */
+            --shining-gf: #fbbf24;
+            --accent-blue: #1e3a8a;
+            --light-bg: #f8fafc;
+            --sidebar-width: 280px;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warning: #eab308;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        /* --- WELCOMING VIDEO SPLASH SCREEN --- */
+        #welcome-video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #welcome-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            filter: brightness(0.65);
+        }
+
+        .video-content-box {
+            position: relative;
+            z-index: 10001;
+            text-align: center;
+            color: #ffffff;
+            padding: 2.5rem;
+            background: rgba(7, 46, 28, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            border: 2px solid var(--shining-gf);
+            max-width: 650px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .video-content-box h1 {
+            font-size: 2.2rem;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .btn-proceed {
+            margin-top: 1.5rem;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--gold-gf), var(--shining-gf));
+            color: #000;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+        }
+
+        .btn-proceed:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(251, 191, 36, 0.6);
+        }
+
+        /* --- AUTHENTICATION OVERLAY --- */
+        #auth-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(135deg, rgba(7, 46, 28, 0.95), rgba(15, 23, 42, 0.95)),
+                        url('https://images.unsplash.com/photo-1527018601619-a508a2be00cd?auto=format&fit=crop&q=80') center/cover;
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .auth-card {
+            background: #ffffff;
+            padding: 2.5rem;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            border-top: 6px solid var(--shining-gf);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-header h2 {
+            color: var(--primary-ug);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .brand-badge-gf {
+            background: linear-gradient(135deg, var(--gold-gf), var(--shining-gf));
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-top: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .auth-toggle {
+            display: flex;
+            margin-bottom: 1.5rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .auth-toggle button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: 0.3s;
+            color: #64748b;
+        }
+
+        .auth-toggle button.active {
+            background: white;
+            color: var(--primary-ug);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary-ug);
+            box-shadow: 0 0 0 3px rgba(15, 81, 50, 0.15);
+        }
+
+        .btn-primary-ug {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary-ug);
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary-ug:hover {
+            background: var(--primary-dark);
+        }
+
+        /* --- LAYOUT STRUCTURE --- */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--primary-dark);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            background: #03170e;
+            border-bottom: 1px solid #0f5132;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 1rem 0;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            padding: 12px 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #a7f3d0;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 5px solid var(--shining-gf);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .ward-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ward-selector select {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 2px solid var(--primary-ug);
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: #f0fdf4;
+            cursor: pointer;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .content-area {
+            padding: 2rem;
+            flex-grow: 1;
+        }
+
+        .page-section {
+            display: none;
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* --- SECTION BACKGROUND VISUALS --- */
+        #dashboard {
+            background: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)),
+                        url('https://images.unsplash.com/photo-1527018601619-a508a2be00cd?auto=format&fit=crop&q=80') center/cover fixed;
+        }
+
+        #fuel {
+            background: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)),
+                        url('https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&q=80') center/cover fixed;
+        }
+
+        #vehicles {
+            background: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)),
+                        url('https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&q=80') center/cover fixed;
+        }
+
+        #machinery {
+            background: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)),
+                        url('https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&q=80') center/cover fixed;
+        }
+
+        #logs {
+            background: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)),
+                        url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80') center/cover fixed;
+        }
+
+        #maintenance {
+            background: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)),
+                        url('https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80') center/cover fixed;
+        }
+
+        #workflow {
+            background: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)),
+                        url('https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&q=80') center/cover fixed;
+        }
+
+        #analytics {
+            background: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)),
+                        url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80') center/cover fixed;
+        }
+
+        #audit {
+            background: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)),
+                        url('https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&q=80') center/cover fixed;
+        }
+
+        #about {
+            background: linear-gradient(rgba(241, 245, 249, 0.88), rgba(241, 245, 249, 0.88)),
+                        url('https://images.unsplash.com/photo-1527018601619-a508a2be00cd?auto=format&fit=crop&q=80') center/cover fixed;
+        }
+
+        /* CARDS & METRICS WITH DISTINCT FUELING BACKGROUNDS */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background-size: cover !important;
+            background-position: center !important;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border-bottom: 5px solid var(--primary-ug);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+            color: #ffffff !important;
+        }
+
+        .metric-card * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.75);
+            z-index: 1;
+            transition: background 0.3s;
+        }
+
+        .metric-card:hover::before {
+            background: rgba(15, 23, 42, 0.65);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+        }
+
+        /* SPECIFIC BACKGROUND IMAGES FOR METRIC CARDS */
+        .card-fuel-allocated {
+            background: url('https://images.unsplash.com/photo-1527018601619-a508a2be00cd?auto=format&fit=crop&q=80');
+        }
+        .card-fuel-spent {
+            background: url('https://images.unsplash.com/photo-1553729459-efe14ef6055d?auto=format&fit=crop&q=80');
+        }
+        .card-fuel-balance {
+            background: url('https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&q=80');
+        }
+        .card-active-machinery {
+            background: url('https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&q=80');
+        }
+        .card-graders {
+            background: url('https://images.unsplash.com/photo-1584467735815-f778f274e296?auto=format&fit=crop&q=80');
+        }
+        .card-excavators {
+            background: url('https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&q=80');
+        }
+        .card-tippers {
+            background: url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80');
+        }
+        .card-doublecabs {
+            background: url('https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80');
+        }
+
+        .metric-title {
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 8px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* --- PANELS & TABLES --- */
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 1.8rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .panel-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            padding: 8px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            min-width: 240px;
+        }
+
+        .btn-action {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .btn-add { background: var(--success); color: white; }
+        .btn-add:hover { background: #15803d; }
+        .btn-edit { background: var(--warning); color: #000; }
+        .btn-edit:hover { background: #d97706; color: white; }
+        .btn-export { background: #475569; color: white; }
+        .btn-print { background: #0f172a; color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .data-table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .data-table th, .data-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table tr:hover {
+            background: #f1f5f9;
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Printable Layout Customization */
+        @media print {
+            .sidebar, .top-navbar, .panel-controls, .btn-action, #auth-overlay, #welcome-video-overlay {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+            }
+            .content-area {
+                padding: 0 !important;
+            }
+            .panel {
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+                background: white !important;
+            }
+            .page-section {
+                background: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. WELCOMING VIDEO SPLASH SCREEN -->
+    <div id="welcome-video-overlay">
+        <video id="welcome-video" autoplay loop muted playsinline>
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-car-refueling-at-a-gas-station-43034-large.mp4" type="video/mp4">
+            Your browser does not support video playback.
+        </video>
+        <div class="video-content-box">
+            <i class="fa-solid fa-gas-pump fa-3x" style="color: var(--shining-gf); margin-bottom: 1rem;"></i>
+            <h1>Uasin Gishu County</h1>
+            <p style="font-size: 1.1rem; color: #e2e8f0;">Fuel Info Ward Development Portal</p>
+            <span class="brand-badge-gf"><i class="fa-solid fa-bolt"></i> SHINING GF OPERATIONS</span>
+            <br>
+            <button class="btn-proceed" onclick="closeWelcomeVideo()"><i class="fa-solid fa-right-to-bracket"></i> Proceed to System Login</button>
+        </div>
+    </div>
+
+    <!-- 2. AUTHENTICATION OVERLAY -->
+    <div id="auth-overlay">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2><i class="fa-solid fa-shield-halved"></i> Uasin Gishu County</h2>
+                <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Fuel Info Ward Development Portal</p>
+                <span class="brand-badge-gf"><i class="fa-solid fa-bolt"></i> SHINING GF ENGINE</span>
+            </div>
+            
+            <div class="auth-toggle">
+                <button id="tab-login" class="active" onclick="switchAuthMode('login')">Client / Admin Login</button>
+                <button id="tab-register" onclick="switchAuthMode('register')">Create MCA Account</button>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuth(event)">
+                <div class="form-group">
+                    <label for="auth-role">Access Designation</label>
+                    <select id="auth-role" required>
+                        <option value="Client (MCA)">Client (MCA)</option>
+                        <option value="System Manager">System Manager</option>
+                        <option value="Ward Officer">Ward Officer</option>
+                        <option value="Auditor">Auditor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="auth-username">Username / ID</label>
+                    <input type="text" id="auth-username" placeholder="e.g. mca_moi_bridge" required>
+                </div>
+                <div class="form-group">
+                    <label for="auth-password">Password</label>
+                    <input type="password" id="auth-password" placeholder="••••••••" required>
+                </div>
+                <div class="form-group" id="ward-select-group">
+                    <label for="auth-ward">Assign Ward Jurisdiction</label>
+                    <select id="auth-ward">
+                        <!-- All Wards Dynamic Generation -->
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary-ug" id="auth-submit-btn">Login to System</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN SYSTEM APPLICATION LAYOUT -->
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-truck-monster fa-2x" style="color: var(--shining-gf);"></i>
+                <div>
+                    <h3 style="font-size: 0.95rem; font-weight: 800;">UASIN GISHU COUNTY</h3>
+                    <span class="brand-badge-gf"><i class="fa-solid fa-gas-pump"></i> FUEL GF SYSTEM</span>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" onclick="switchTab('dashboard', event)">
+                    <i class="fa-solid fa-chart-pie"></i> Ward Summary Dashboard
+                </li>
+                <li class="nav-item" onclick="switchTab('fuel', event)">
+                    <i class="fa-solid fa-gas-pump"></i> Table 1 - Fuel Allocation
+                </li>
+                <li class="nav-item" onclick="switchTab('vehicles', event)">
+                    <i class="fa-solid fa-truck-pickup"></i> Vehicle Management
+                </li>
+                <li class="nav-item" onclick="switchTab('machinery', event)">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Machinery Registry
+                </li>
+                <li class="nav-item" onclick="switchTab('logs', event)">
+                    <i class="fa-solid fa-clipboard-check"></i> Daily Work Logs
+                </li>
+                <li class="nav-item" onclick="switchTab('maintenance', event)">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Maintenance Logs
+                </li>
+                <li class="nav-item" onclick="switchTab('workflow', event)">
+                    <i class="fa-solid fa-check-double"></i> Verification Workflow
+                </li>
+                <li class="nav-item" onclick="switchTab('analytics', event)">
+                    <i class="fa-solid fa-chart-line"></i> Efficiency Analytics
+                </li>
+                <li class="nav-item" onclick="switchTab('audit', event)">
+                    <i class="fa-solid fa-shield-cat"></i> System Audit Trail
+                </li>
+                <li class="nav-item" onclick="switchTab('about', event)">
+                    <i class="fa-solid fa-circle-info"></i> About & Support
+                </li>
+            </ul>
+        </aside>
+
+        <!-- MAIN DISPLAY SPACE -->
+        <main class="main-content">
+            <!-- TOP BAR -->
+            <header class="top-navbar">
+                <div class="ward-selector">
+                    <i class="fa-solid fa-location-dot fa-lg" style="color: var(--primary-ug);"></i>
+                    <label for="global-ward-select">Active Ward Portal:</label>
+                    <select id="global-ward-select" onchange="changeActiveWard(this.value)">
+                        <!-- Loaded dynamically -->
+                    </select>
+                </div>
+                <div class="user-profile">
+                    <span class="brand-badge-gf" id="user-role-badge">MCA Client</span>
+                    <strong id="display-username">User</strong>
+                    <button class="btn-action btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+                </div>
+            </header>
+
+            <div class="content-area">
+
+                <!-- 1. DASHBOARD -->
+                <section id="dashboard" class="page-section active">
+                    <div style="margin-bottom: 1.5rem; background: rgba(255, 255, 255, 0.9); padding: 1rem; border-radius: 8px;">
+                        <h2 style="color: var(--primary-ug); font-size: 1.8rem;" id="dash-ward-title">Ward Dashboard Overview</h2>
+                        <p style="color: #64748b;">Fuel Info Ward Development System - Shining GF Machinery Fleet Management</p>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card card-fuel-allocated" onclick="switchTab('fuel', event)">
+                            <div class="metric-title">Total Fuel Allocated</div>
+                            <div class="metric-value" id="dash-total-fuel">0 L</div>
+                            <small style="color: #e2e8f0;">Fuel GF Station Dispatched</small>
+                        </div>
+                        <div class="metric-card card-fuel-spent" onclick="switchTab('fuel', event)">
+                            <div class="metric-title">Total Amount Spent</div>
+                            <div class="metric-value" id="dash-total-cost">KSh 0</div>
+                            <small style="color: #e2e8f0;">Cumulative Expenditure</small>
+                        </div>
+                        <div class="metric-card card-fuel-balance" onclick="switchTab('fuel', event)">
+                            <div class="metric-title">Remaining Ward Reserve</div>
+                            <div class="metric-value" id="dash-balance">KSh 0</div>
+                            <small style="color: #e2e8f0;">Budget Balance</small>
+                        </div>
+                        <div class="metric-card card-active-machinery" onclick="switchTab('vehicles', event)">
+                            <div class="metric-title">Active Heavy Machinery</div>
+                            <div class="metric-value" id="dash-machinery-count">0 Units</div>
+                            <small style="color: #e2e8f0;">Shining GF Operations Fleet</small>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-bottom: 1rem; color: #000; background: rgba(255,255,255,0.85); padding: 8px; border-radius: 6px; display: inline-block;">Machinery Fleet Breakdown</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card card-graders" onclick="switchTab('vehicles', event)">
+                            <div class="metric-title"><i class="fa-solid fa-road"></i> Motor Graders</div>
+                            <div class="metric-value" id="count-graders">0</div>
+                        </div>
+                        <div class="metric-card card-excavators" onclick="switchTab('vehicles', event)">
+                            <div class="metric-title"><i class="fa-solid fa-bore-hole"></i> Excavators</div>
+                            <div class="metric-value" id="count-excavators">0</div>
+                        </div>
+                        <div class="metric-card card-tippers" onclick="switchTab('vehicles', event)">
+                            <div class="metric-title"><i class="fa-solid fa-truck"></i> Tippers</div>
+                            <div class="metric-value" id="count-tippers">0</div>
+                        </div>
+                        <div class="metric-card card-doublecabs" onclick="switchTab('vehicles', event)">
+                            <div class="metric-title"><i class="fa-solid fa-truck-pickup"></i> Double Cabs</div>
+                            <div class="metric-value" id="count-doublecabs">0</div>
+                        </div>
+                    </div>
+
+                    <!-- STATION SAFETY & TANK MONITORING MODULE -->
+                    <div class="panel" style="background: rgba(255, 255, 255, 0.95); margin-top: 1rem;">
+                        <div class="panel-header">
+                            <h3 style="color: var(--primary-ug);"><i class="fa-solid fa-gauge-high"></i> Ward Depot Fuel Reserves & Safety Status</h3>
+                            <span class="brand-badge-gf"><i class="fa-solid fa-circle-check"></i> GF AUDITED</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; text-align: center;">
+                            <div style="padding: 1rem; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                <small style="color: #64748b; font-weight: 700;">STATION TANK LEVEL</small>
+                                <h4 style="font-size: 1.4rem; color: var(--primary-ug); margin-top: 5px;" id="station-tank-level">84.5% Capacity</h4>
+                            </div>
+                            <div style="padding: 1rem; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                <small style="color: #64748b; font-weight: 700;">SAFETY COMPLIANCE</small>
+                                <h4 style="font-size: 1.4rem; color: var(--success); margin-top: 5px;">100% Certified</h4>
+                            </div>
+                            <div style="padding: 1rem; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                <small style="color: #64748b; font-weight: 700;">LAST PUMP CALIBRATION</small>
+                                <h4 style="font-size: 1.4rem; color: var(--accent-blue); margin-top: 5px;">Passed (GF-OK)</h4>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. TABLE 1: FUEL MANAGEMENT -->
+                <section id="fuel" class="page-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 style="color: var(--primary-ug);"><i class="fa-solid fa-table"></i> Table 1 - Vehicle Fuel Management</h3>
+                                <p style="font-size: 0.85rem; color: #64748b;">Fuel info ward development allocation tracking</p>
+                            </div>
+                            <div class="panel-controls">
+                                <input type="text" class="search-input" id="fuel-search" placeholder="Search registration, officer..." onkeyup="filterFuelTable()">
+                                <button class="btn-action btn-add" onclick="addFuelRecord()"><i class="fa-solid fa-plus"></i> Add Fuel Allocation</button>
+                                <button class="btn-action btn-export" onclick="exportCSV('fuel-table')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                                <button class="btn-action btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Report</button>
+                            </div>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table" id="fuel-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Vehicle Category</th>
+                                        <th>Reg. Number</th>
+                                        <th>Total Fuel (L)</th>
+                                        <th>Unit Cost (KSh)</th>
+                                        <th>Total Amount (KSh)</th>
+                                        <th>Remaining Balance</th>
+                                        <th>Ward Officer</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fuel-table-body">
+                                    <!-- Populated dynamically per ward -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. VEHICLE MANAGEMENT -->
+                <section id="vehicles" class="page-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 style="color: var(--primary-ug);"><i class="fa-solid fa-truck-pickup"></i> Fleet Vehicle Management</h3>
+                                <p style="font-size: 0.85rem; color: #64748b;">Registered Vehicles and Operational Status</p>
+                            </div>
+                            <div class="panel-controls">
+                                <button class="btn-action btn-add" onclick="addVehicleRecord()"><i class="fa-solid fa-plus"></i> Add Vehicle</button>
+                                <button class="btn-action btn-export" onclick="exportCSV('vehicle-table')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                                <button class="btn-action btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Report</button>
+                            </div>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table" id="vehicle-table">
+                                <thead>
+                                    <tr>
+                                        <th>Reg No.</th>
+                                        <th>Type</th>
+                                        <th>Model</th>
+                                        <th>Assigned Driver</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vehicle-table-body">
+                                    <!-- Populated dynamically per ward -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. MACHINERY REGISTRY -->
+                <section id="machinery" class="page-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 style="color: var(--primary-ug);"><i class="fa-solid fa-screwdriver-wrench"></i> Heavy Machinery Registry</h3>
+                                <p style="font-size: 0.85rem; color: #64748b;">Shining GF Heavy Machinery Inventory</p>
+                            </div>
+                            <div class="panel-controls">
+                                <button class="btn-action btn-add" onclick="addMachineryRecord()"><i class="fa-solid fa-plus"></i> Add Machine</button>
+                            </div>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table" id="machinery-table">
+                                <thead>
+                                    <tr>
+                                        <th>Machine Code</th>
+                                        <th>Category</th>
+                                        <th>Hour Meter (Hrs)</th>
+                                        <th>Assigned Project</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="machinery-table-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. DAILY WORK LOGS -->
+                <section id="logs" class="page-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 style="color: var(--primary-ug);"><i class="fa-solid fa-clipboard-check"></i> Daily Operations & Work Logs</h3>
+                                <p style="font-size: 0.85rem; color: #64748b;">Roadwork Grading & Excavation Progress</p>
+                            </div>
+                            <div class="panel-controls">
+                                <button class="btn-action btn-add" onclick="addWorkLogRecord()"><i class="fa-solid fa-plus"></i> Add Work Log</button>
+                            </div>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table" id="logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Machine / Reg No</th>
+                                        <th>Road/Project Location</th>
+                                        <th>Distance / Area Covered</th>
+                                        <th>Hours Worked</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logs-table-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. MAINTENANCE LOGS -->
+                <section id="maintenance" class="page-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 style="color: var(--primary-ug);"><i class="fa-solid fa-triangle-exclamation"></i> Machinery Maintenance & Repairs</h3>
+                                <p style="font-size: 0.85rem; color: #64748b;">Service Intervals and Spare Parts Tracking</p>
+                            </div>
+                            <div class="panel-controls">
+                                <button class="btn-action btn-add" onclick="addMaintenanceRecord()"><i class="fa-solid fa-plus"></i> Add Service Log</button>
+                            </div>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table" id="maintenance-table">
+                                <thead>
+                                    <tr>
+                                        <th>Service Date</th>
+                                        <th>Reg / Machine</th>
+                                        <th>Service Type</th>
+                                        <th>Cost (KSh)</th>
+                                        <th>Technician</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="maintenance-table-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. VERIFICATION WORKFLOW -->
+                <section id="workflow" class="page-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 style="color: var(--primary-ug);"><i class="fa-solid fa-check-double"></i> Verification & Authorization Workflow</h3>
+                                <p style="font-size: 0.85rem; color: #64748b;">Multi-stage Approval Engine for Ward Allocations</p>
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: #f8fafc; border-radius: 8px;">
+                            <h4 style="color: var(--primary-ug);">Active Approval Queue</h4>
+                            <p style="font-size: 0.9rem; margin-top: 5px; color: #475569;">All fuel dispatch requisitions are digitally verified prior to release at Shining GF stations.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. EFFICIENCY ANALYTICS (WITH DYNAMIC GRAPH) -->
+                <section id="analytics" class="page-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 style="color: var(--primary-ug);"><i class="fa-solid fa-chart-line"></i> Fuel Efficiency Analytics</h3>
+                                <p style="font-size: 0.85rem; color: #64748b;">Consumption Trends & Performance Intelligence for Active Ward</p>
+                            </div>
+                            <span class="brand-badge-gf"><i class="fa-solid fa-chart-column"></i> LIVE GRAPH DATA</span>
+                        </div>
+                        
+                        <!-- GRAPH CONTAINER -->
+                        <div style="position: relative; height: 380px; width: 100%; margin-top: 1rem;">
+                            <canvas id="wardAnalyticsChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. SYSTEM AUDIT TRAIL -->
+                <section id="audit" class="page-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 style="color: var(--primary-ug);"><i class="fa-solid fa-shield-cat"></i> System Audit Trail</h3>
+                                <p style="font-size: 0.85rem; color: #64748b;">Security Log of System User Actions</p>
+                            </div>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>User ID</th>
+                                        <th>Action Description</th>
+                                        <th>Target Ward</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2026-07-26 09:15</td>
+                                        <td>mca_officer</td>
+                                        <td>Switched Ward View Context</td>
+                                        <td>Active Ward Context</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-26 08:30</td>
+                                        <td>system_admin</td>
+                                        <td>Updated Fuel Allocation Entry</td>
+                                        <td>Active Ward Context</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 10. ABOUT & SUPPORT -->
+                <section id="about" class="page-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 style="color: var(--primary-ug);"><i class="fa-solid fa-circle-info"></i> About System & Technical Support</h3>
+                                <p style="font-size: 0.85rem; color: #64748b;">Shining GF Operations Portal</p>
+                            </div>
+                        </div>
+                        <p style="color: #475569; line-height: 1.6;">Uasin Gishu County Development Portal - Machinery & Fuel Tracking Platform engineered for transparency and operational excellence across all 30 wards.</p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- SYSTEM JAVASCRIPT LOGIC -->
+    <script>
+        const uasinGishuWards = [
+            "Moi's Bridge", "Kapkenda", "Kipsomba", "Soy", "Ziwa", "Segero/Magut", "Kapyemit",
+            "Ngeria", "Megun", "Simat/Kapseret", "Kipkenyo", "Tarakwa", "Karuna/Meibeki",
+            "Ainabkoi/Olare", "Kapsoya", "Kaptagat", "Tembelio", "Racecourse", "Kamagut",
+            "Huruma", "Tuiyo", "Kimumu", "Langas", "Cheptiret/Kipchamo", "Kiplombe"
+        ];
+
+        // UNIQUE WARD DATASTORE ENGINE
+        let wardDataStore = {};
+        let currentWard = "Moi's Bridge";
+        let analyticsChartInstance = null;
+
+        // GENERATE UNIQUE INDIVIDUAL DATASETS FOR EACH WARD
+        function initializeWardData() {
+            uasinGishuWards.forEach((ward, idx) => {
+                const multiplier = (idx % 5) + 1;
+                const baseFuel = 800 + (idx * 65);
+                const unitCost = 170;
+                const totalCost = baseFuel * unitCost;
+                const totalBudget = 1000000 + (idx * 50000);
+                const remainingBal = totalBudget - totalCost;
+
+                wardDataStore[ward] = {
+                    totalFuelAllocated: baseFuel,
+                    totalCost: totalCost,
+                    remainingBalance: remainingBal,
+                    activeMachinery: 4 + (idx % 6),
+                    gradersCount: 1 + (idx % 3),
+                    excavatorsCount: 1 + (idx % 2),
+                    tippersCount: 2 + (idx % 4),
+                    doubleCabsCount: 1,
+                    stationTankLevel: (70 + (idx * 1.2) % 25).toFixed(1) + "% Capacity",
+                    fuelAllocations: [
+                        { date: "2026-07-25", category: "Motor Grader", reg: `UG 0${10 + idx}A`, fuel: 200 + (idx * 10), unitCost: 170, officer: `Officer ${ward.split(' ')[0]}` },
+                        { date: "2026-07-24", category: "Excavator", reg: `UG 0${20 + idx}B`, fuel: 250 + (idx * 15), unitCost: 170, officer: `Engineer Kibet` }
+                    ],
+                    vehicles: [
+                        { reg: `UG 0${10 + idx}A`, type: "Motor Grader", model: "CAT 140K", driver: "David Tanui", status: "Active" },
+                        { reg: `UG 0${20 + idx}B`, type: "Excavator", model: "Komatsu PC200", driver: "John Koech", status: "Active" },
+                        { reg: `UG 0${30 + idx}C`, type: "Tipper Truck", model: "Isuzu FVZ", driver: "Erick Kiprop", status: "Active" }
+                    ],
+                    machinery: [
+                        { code: `MCH-${ward.substring(0,3).toUpperCase()}-01`, category: "Grader", hours: 1420 + (idx * 30), project: "Feeder Roads Phase 1" },
+                        { code: `MCH-${ward.substring(0,3).toUpperCase()}-02`, category: "Excavator", hours: 980 + (idx * 25), project: "Drainage Clearance" }
+                    ],
+                    workLogs: [
+                        { date: "2026-07-25", machine: `UG 0${10 + idx}A`, location: "Main Market Access", distance: `${3.5 + (idx*0.2).toFixed(1)} KM`, hours: "7.5 Hrs" }
+                    ],
+                    maintenanceLogs: [
+                        { date: "2026-07-20", reg: `UG 0${10 + idx}A`, type: "500-Hr Hydraulic Service", cost: "35,000", tech: "GFA Mechanic" }
+                    ],
+                    chartData: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                        fuelSpent: [120 + idx*5, 180 + idx*8, 150 + idx*4, 210 + idx*10, 190 + idx*6, 90 + idx*3],
+                        efficiencyIndex: [88 + (idx%10), 92 - (idx%5), 90 + (idx%8), 85 + (idx%12), 94 - (idx%4), 89]
+                    }
+                };
+            });
+        }
+
+        window.onload = function() {
+            initializeWardData();
+
+            const wardSelects = [document.getElementById('auth-ward'), document.getElementById('global-ward-select')];
+            wardSelects.forEach(select => {
+                if(select) {
+                    select.innerHTML = '';
+                    uasinGishuWards.forEach(ward => {
+                        let opt = document.createElement('option');
+                        opt.value = ward;
+                        opt.textContent = ward + " Ward";
+                        select.appendChild(opt);
+                    });
+                }
+            });
+
+            loadWardDetails(currentWard);
+        };
+
+        function closeWelcomeVideo() {
+            document.getElementById('welcome-video-overlay').style.display = 'none';
+            document.getElementById('auth-overlay').style.display = 'flex';
+        }
+
+        function switchAuthMode(mode) {
+            if(mode === 'login') {
+                document.getElementById('tab-login').classList.add('active');
+                document.getElementById('tab-register').classList.remove('active');
+                document.getElementById('auth-submit-btn').innerText = 'Login to System';
+            } else {
+                document.getElementById('tab-register').classList.add('active');
+                document.getElementById('tab-login').classList.remove('active');
+                document.getElementById('auth-submit-btn').innerText = 'Register Account';
+            }
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const user = document.getElementById('auth-username').value;
+            const role = document.getElementById('auth-role').value;
+            const ward = document.getElementById('auth-ward').value;
+
+            document.getElementById('display-username').innerText = user;
+            document.getElementById('user-role-badge').innerText = role;
+            document.getElementById('global-ward-select').value = ward;
+            
+            changeActiveWard(ward);
+            document.getElementById('auth-overlay').style.display = 'none';
+        }
+
+        function logout() {
+            document.getElementById('auth-overlay').style.display = 'flex';
+        }
+
+        function switchTab(tabId, event) {
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(sec => sec.classList.remove('active'));
+
+            const targetSection = document.getElementById(tabId);
+            if(targetSection) targetSection.classList.add('active');
+
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            if(event && event.currentTarget) {
+                event.currentTarget.classList.add('active');
+            }
+
+            if(tabId === 'analytics') {
+                renderAnalyticsChart();
+            }
+        }
+
+        function changeActiveWard(wardName) {
+            currentWard = wardName;
+            loadWardDetails(wardName);
+        }
+
+        function loadWardDetails(ward) {
+            const data = wardDataStore[ward] || wardDataStore["Moi's Bridge"];
+
+            document.getElementById('dash-ward-title').innerText = ward + " Ward Dashboard Overview";
+            document.getElementById('dash-total-fuel').innerText = data.totalFuelAllocated.toLocaleString() + " L";
+            document.getElementById('dash-total-cost').innerText = "KSh " + data.totalCost.toLocaleString();
+            document.getElementById('dash-balance').innerText = "KSh " + data.remainingBalance.toLocaleString();
+            document.getElementById('dash-machinery-count').innerText = data.activeMachinery + " Units";
+
+            document.getElementById('count-graders').innerText = data.gradersCount;
+            document.getElementById('count-excavators').innerText = data.excavatorsCount;
+            document.getElementById('count-tippers').innerText = data.tippersCount;
+            document.getElementById('count-doublecabs').innerText = data.doubleCabsCount;
+            document.getElementById('station-tank-level').innerText = data.stationTankLevel;
+
+            renderFuelTable(data.fuelAllocations);
+            renderVehicleTable(data.vehicles);
+            renderMachineryTable(data.machinery);
+            renderLogsTable(data.workLogs);
+            renderMaintenanceTable(data.maintenanceLogs);
+
+            if(document.getElementById('analytics').classList.contains('active')) {
+                renderAnalyticsChart();
+            }
+        }
+
+        /* --- RENDER TABLES WITH DYNAMIC ACTION BUTTONS (ADD, EDIT, DELETE) --- */
+        function renderFuelTable(items) {
+            const tbody = document.getElementById('fuel-table-body');
+            tbody.innerHTML = '';
+            items.forEach((item, index) => {
+                const total = item.fuel * item.unitCost;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.date}</td>
+                    <td>${item.category}</td>
+                    <td>${item.reg}</td>
+                    <td>${item.fuel} L</td>
+                    <td>KSh ${item.unitCost}</td>
+                    <td>KSh ${total.toLocaleString()}</td>
+                    <td>KSh ${wardDataStore[currentWard].remainingBalance.toLocaleString()}</td>
+                    <td>${item.officer}</td>
+                    <td class="action-cell">
+                        <button class="btn-action btn-edit" onclick="editFuelRecord(${index})"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-action btn-danger" onclick="deleteFuelRecord(${index})"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderVehicleTable(items) {
+            const tbody = document.getElementById('vehicle-table-body');
+            tbody.innerHTML = '';
+            items.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.reg}</td>
+                    <td>${item.type}</td>
+                    <td>${item.model}</td>
+                    <td>${item.driver}</td>
+                    <td><span style="color:var(--success); font-weight:bold;">${item.status}</span></td>
+                    <td class="action-cell">
+                        <button class="btn-action btn-edit" onclick="editVehicleRecord(${index})"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-action btn-danger" onclick="deleteVehicleRecord(${index})"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderMachineryTable(items) {
+            const tbody = document.getElementById('machinery-table-body');
+            tbody.innerHTML = '';
+            items.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.code}</td>
+                    <td>${item.category}</td>
+                    <td>${item.hours} Hrs</td>
+                    <td>${item.project}</td>
+                    <td class="action-cell">
+                        <button class="btn-action btn-edit" onclick="editMachineryRecord(${index})"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-action btn-danger" onclick="deleteMachineryRecord(${index})"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderLogsTable(items) {
+            const tbody = document.getElementById('logs-table-body');
+            tbody.innerHTML = '';
+            items.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.date}</td>
+                    <td>${item.machine}</td>
+                    <td>${item.location}</td>
+                    <td>${item.distance}</td>
+                    <td>${item.hours}</td>
+                    <td class="action-cell">
+                        <button class="btn-action btn-danger" onclick="deleteWorkLogRecord(${index})"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderMaintenanceTable(items) {
+            const tbody = document.getElementById('maintenance-table-body');
+            tbody.innerHTML = '';
+            items.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.date}</td>
+                    <td>${item.reg}</td>
+                    <td>${item.type}</td>
+                    <td>KSh ${item.cost}</td>
+                    <td>${item.tech}</td>
+                    <td class="action-cell">
+                        <button class="btn-action btn-danger" onclick="deleteMaintenanceRecord(${index})"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        /* --- CRUD BUTTON ACTIONS (ADD / EDIT / DELETE) --- */
+        function addFuelRecord() {
+            const reg = prompt("Enter Vehicle Registration (e.g. UG 099A):");
+            if(!reg) return;
+            const fuel = parseInt(prompt("Enter Fuel Quantity in Liters:") || "0");
+            const category = prompt("Enter Machine Category (Motor Grader / Excavator / Tipper):") || "General";
+            
+            wardDataStore[currentWard].fuelAllocations.push({
+                date: new Date().toISOString().split('T')[0],
+                category: category,
+                reg: reg,
+                fuel: fuel,
+                unitCost: 170,
+                officer: "Ward Duty Officer"
+            });
+            wardDataStore[currentWard].totalFuelAllocated += fuel;
+            wardDataStore[currentWard].totalCost += (fuel * 170);
+            wardDataStore[currentWard].remainingBalance -= (fuel * 170);
+
+            loadWardDetails(currentWard);
+        }
+
+        function editFuelRecord(idx) {
+            const rec = wardDataStore[currentWard].fuelAllocations[idx];
+            const newFuel = prompt("Update Fuel Liters:", rec.fuel);
+            if(newFuel !== null) {
+                const diff = parseInt(newFuel) - rec.fuel;
+                rec.fuel = parseInt(newFuel);
+                wardDataStore[currentWard].totalFuelAllocated += diff;
+                wardDataStore[currentWard].totalCost += (diff * 170);
+                wardDataStore[currentWard].remainingBalance -= (diff * 170);
+                loadWardDetails(currentWard);
+            }
+        }
+
+        function deleteFuelRecord(idx) {
+            if(confirm("Confirm deletion of this fuel allocation record?")) {
+                const rec = wardDataStore[currentWard].fuelAllocations[idx];
+                wardDataStore[currentWard].totalFuelAllocated -= rec.fuel;
+                wardDataStore[currentWard].totalCost -= (rec.fuel * 170);
+                wardDataStore[currentWard].remainingBalance += (rec.fuel * 170);
+                wardDataStore[currentWard].fuelAllocations.splice(idx, 1);
+                loadWardDetails(currentWard);
+            }
+        }
+
+        function addVehicleRecord() {
+            const reg = prompt("Vehicle Registration Number:");
+            if(!reg) return;
+            const type = prompt("Vehicle Type (Motor Grader, Tipper, Excavator):") || "Utility";
+            const driver = prompt("Assigned Driver Name:") || "Unassigned";
+
+            wardDataStore[currentWard].vehicles.push({ reg, type, model: "Heavy Duty", driver, status: "Active" });
+            wardDataStore[currentWard].activeMachinery += 1;
+            loadWardDetails(currentWard);
+        }
+
+        function editVehicleRecord(idx) {
+            const v = wardDataStore[currentWard].vehicles[idx];
+            const driver = prompt("Update Assigned Driver:", v.driver);
+            if(driver) {
+                v.driver = driver;
+                loadWardDetails(currentWard);
+            }
+        }
+
+        function deleteVehicleRecord(idx) {
+            if(confirm("Remove this vehicle from ward fleet?")) {
+                wardDataStore[currentWard].vehicles.splice(idx, 1);
+                wardDataStore[currentWard].activeMachinery = Math.max(0, wardDataStore[currentWard].activeMachinery - 1);
+                loadWardDetails(currentWard);
+            }
+        }
+
+        function addMachineryRecord() {
+            const code = prompt("Machine Code ID:");
+            if(!code) return;
+            const category = prompt("Category:") || "Grader";
+            const project = prompt("Assigned Project:") || "Ward Maintenance";
+
+            wardDataStore[currentWard].machinery.push({ code, category, hours: 100, project });
+            loadWardDetails(currentWard);
+        }
+
+        function editMachineryRecord(idx) {
+            const m = wardDataStore[currentWard].machinery[idx];
+            const project = prompt("Update Assigned Project:", m.project);
+            if(project) {
+                m.project = project;
+                loadWardDetails(currentWard);
+            }
+        }
+
+        function deleteMachineryRecord(idx) {
+            if(confirm("Delete machine registry item?")) {
+                wardDataStore[currentWard].machinery.splice(idx, 1);
+                loadWardDetails(currentWard);
+            }
+        }
+
+        function addWorkLogRecord() {
+            const machine = prompt("Machine / Reg No:");
+            if(!machine) return;
+            const location = prompt("Road / Location:") || "Ward Feeder Road";
+            const distance = prompt("Distance Covered (KM):") || "2.5 KM";
+
+            wardDataStore[currentWard].workLogs.push({
+                date: new Date().toISOString().split('T')[0],
+                machine, location, distance, hours: "8.0 Hrs"
+            });
+            loadWardDetails(currentWard);
+        }
+
+        function deleteWorkLogRecord(idx) {
+            if(confirm("Delete work log entry?")) {
+                wardDataStore[currentWard].workLogs.splice(idx, 1);
+                loadWardDetails(currentWard);
+            }
+        }
+
+        function addMaintenanceRecord() {
+            const reg = prompt("Machine Reg No:");
+            if(!reg) return;
+            const type = prompt("Service Type:") || "Routine Check";
+            const cost = prompt("Cost (KSh):") || "15,000";
+
+            wardDataStore[currentWard].maintenanceLogs.push({
+                date: new Date().toISOString().split('T')[0],
+                reg, type, cost, tech: "GF Service Team"
+            });
+            loadWardDetails(currentWard);
+        }
+
+        function deleteMaintenanceRecord(idx) {
+            if(confirm("Delete service log entry?")) {
+                wardDataStore[currentWard].maintenanceLogs.splice(idx, 1);
+                loadWardDetails(currentWard);
+            }
+        }
+
+        /* --- CHART.JS ANALYTICS ENGINE --- */
+        function renderAnalyticsChart() {
+            const ctx = document.getElementById('wardAnalyticsChart');
+            if(!ctx) return;
+
+            const chartData = wardDataStore[currentWard].chartData;
+
+            if(analyticsChartInstance) {
+                analyticsChartInstance.destroy();
+            }
+
+            analyticsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [
+                        {
+                            label: 'Fuel Consumed (Liters)',
+                            data: chartData.fuelSpent,
+                            backgroundColor: 'rgba(15, 81, 50, 0.75)',
+                            borderColor: '#0f5132',
+                            borderWidth: 2,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Efficiency Rating (%)',
+                            data: chartData.efficiencyIndex,
+                            type: 'line',
+                            borderColor: '#d97706',
+                            backgroundColor: '#fbbf24',
+                            borderWidth: 3,
+                            fill: false,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Fuel (L)' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            title: { display: true, text: 'Efficiency %' },
+                            min: 50,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function filterFuelTable() {
+            let input = document.getElementById("fuel-search").value.toUpperCase();
+            let table = document.getElementById("fuel-table");
+            let tr = table.getElementsByTagName("tr");
+
+            for (let i = 1; i < tr.length; i++) {
+                let text = tr[i].innerText.toUpperCase();
+                tr[i].style.display = text.indexOf(input) > -1 ? "" : "none";
+            }
+        }
+
+        function exportCSV(tableId) {
+            let table = document.getElementById(tableId);
+            if(!table) return;
+
+            let rows = table.querySelectorAll('tr');
+            let csv = [];
+            for (let i = 0; i < rows.length; i++) {
+                let row = [], cols = rows[i].querySelectorAll('td, th');
+                for (let j = 0; j < cols.length - 1; j++) { // exclude action column
+                    let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, '').replace(/(\s\s+)/gm, ' ');
+                    data = data.replace(/"/g, '""');
+                    row.push('"' + data + '"');
+                }
+                csv.push(row.join(','));
+            }
+            let csvString = csv.join('\n');
+            let a = document.createElement('a');
+            a.href = 'data:attachment/csv;charset=utf-8,' + encodeURIComponent(csvString);
+            a.target = '_blank';
+            a.download = currentWard.replace(/\s+/g, '_') + '_' + tableId + '_report.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
